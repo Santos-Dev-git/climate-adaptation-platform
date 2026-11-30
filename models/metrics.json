@@ -3,55 +3,261 @@
   "train_rows": 960,
   "test_rows": 240,
   "classification": {
-    "model": "RandomForestClassifier",
-    "accuracy": 0.8,
-    "macro_f1": 0.4191
+    "model": "LogisticRegression (Balanced)",
+    "accuracy": 0.8375,
+    "macro_f1": 0.7458,
+    "cv_macro_f1": 0.6686
   },
   "regression": {
-    "model": "GradientBoostingRegressor",
-    "r2_score": 0.8725,
-    "mae": 3.2197
+    "model": "Ridge",
+    "r2_score": 0.8937,
+    "mae": 2.8601,
+    "cv_r2": 0.8821
   },
+  "classifier_benchmarks": [
+    {
+      "model": "LogisticRegression (Balanced)",
+      "cv_macro_f1": 0.6686,
+      "test_accuracy": 0.8375,
+      "test_macro_f1": 0.7458
+    },
+    {
+      "model": "RandomForestClassifier (Balanced)",
+      "cv_macro_f1": 0.5963,
+      "test_accuracy": 0.8167,
+      "test_macro_f1": 0.5493
+    },
+    {
+      "model": "GradientBoostingClassifier",
+      "cv_macro_f1": 0.5585,
+      "test_accuracy": 0.8167,
+      "test_macro_f1": 0.5233
+    }
+  ],
+  "regressor_benchmarks": [
+    {
+      "model": "Ridge",
+      "cv_r2": 0.8821,
+      "test_r2": 0.8937,
+      "test_mae": 2.8601
+    },
+    {
+      "model": "RandomForestRegressor",
+      "cv_r2": 0.7761,
+      "test_r2": 0.7886,
+      "test_mae": 4.0991
+    },
+    {
+      "model": "GradientBoostingRegressor",
+      "cv_r2": 0.8665,
+      "test_r2": 0.8725,
+      "test_mae": 3.2197
+    }
+  ],
   "top_features": [
     {
       "feature": "avg_temp_anomaly_c",
-      "importance": 0.2477
+      "importance": 0.1467
     },
     {
-      "feature": "drought_index",
-      "importance": 0.1762
+      "feature": "region_type_Coastal",
+      "importance": 0.1305
     },
     {
       "feature": "flood_events_5yr",
-      "importance": 0.1631
+      "importance": 0.1269
+    },
+    {
+      "feature": "drought_index",
+      "importance": 0.1201
     },
     {
       "feature": "extreme_heat_days",
-      "importance": 0.1292
+      "importance": 0.103
     },
     {
       "feature": "infrastructure_resilience",
-      "importance": 0.0993
-    },
-    {
-      "feature": "coastal_elevation_m",
-      "importance": 0.0853
+      "importance": 0.0945
     },
     {
       "feature": "early_warning_coverage_pct",
-      "importance": 0.0345
+      "importance": 0.0562
     },
     {
       "feature": "green_cover_pct",
-      "importance": 0.0321
+      "importance": 0.0529
     },
     {
-      "feature": "population_density",
-      "importance": 0.0276
+      "feature": "region_type_Arid",
+      "importance": 0.0439
     },
     {
-      "feature": "annual_rainfall_mm",
-      "importance": 0.0035
+      "feature": "region_type_Mountain",
+      "importance": 0.0399
     }
+  ],
+  "test_sample_actual": [
+    47.38,
+    50.63,
+    55.26,
+    64.38,
+    59.47,
+    44.94,
+    45.62,
+    51.28,
+    40.73,
+    58.82,
+    76.89,
+    32.48,
+    50.71,
+    34.03,
+    61.06,
+    33.23,
+    30.84,
+    33.23,
+    64.4,
+    77.38,
+    47.52,
+    54.94,
+    57.78,
+    43.68,
+    49.01,
+    47.18,
+    37.77,
+    55.04,
+    51.75,
+    53.21,
+    73.62,
+    45.36,
+    55.59,
+    65.35,
+    51.76,
+    41.16,
+    55.63,
+    25.99,
+    45.81,
+    37.86,
+    58.0,
+    42.42,
+    58.42,
+    64.91,
+    56.4,
+    42.58,
+    48.03,
+    51.49,
+    57.98,
+    38.38,
+    59.2,
+    41.43,
+    73.85,
+    63.79,
+    50.59,
+    54.84,
+    60.85,
+    56.17,
+    55.41,
+    51.45,
+    60.04,
+    34.35,
+    58.99,
+    49.59,
+    57.5,
+    57.51,
+    39.36,
+    33.66,
+    48.27,
+    39.82,
+    40.6,
+    41.77,
+    46.4,
+    54.04,
+    75.77,
+    33.88,
+    35.08,
+    22.21,
+    54.26,
+    58.51
+  ],
+  "test_sample_pred": [
+    47.48,
+    48.31,
+    50.94,
+    61.95,
+    55.35,
+    45.03,
+    47.04,
+    50.38,
+    42.48,
+    59.22,
+    70.18,
+    34.5,
+    48.73,
+    36.08,
+    57.8,
+    37.3,
+    29.53,
+    36.87,
+    60.54,
+    64.87,
+    47.44,
+    58.23,
+    52.8,
+    48.39,
+    49.5,
+    45.98,
+    35.85,
+    57.16,
+    52.86,
+    50.38,
+    68.1,
+    45.58,
+    58.51,
+    61.03,
+    56.47,
+    42.79,
+    54.24,
+    27.34,
+    40.66,
+    34.29,
+    61.92,
+    44.96,
+    54.46,
+    62.78,
+    57.32,
+    41.92,
+    47.77,
+    52.22,
+    51.72,
+    43.07,
+    60.95,
+    45.69,
+    71.82,
+    65.24,
+    46.41,
+    53.54,
+    59.1,
+    56.42,
+    58.04,
+    51.1,
+    56.66,
+    36.49,
+    51.39,
+    50.45,
+    55.09,
+    57.82,
+    35.17,
+    39.95,
+    50.28,
+    42.34,
+    40.02,
+    36.9,
+    48.17,
+    52.56,
+    69.27,
+    39.27,
+    41.18,
+    32.3,
+    52.93,
+    56.32
   ]
 }

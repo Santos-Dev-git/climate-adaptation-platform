@@ -1,9 +1,11 @@
+import csv
 import io
 import json
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request
 import joblib
 import pandas as pd
 
+from app import db
 from ml.recommendations import generate_sdg13_recommendations
 from ml.train_model import FEATURE_COLS, MODELS_DIR, train_and_save
 
@@ -156,15 +158,13 @@ def predict():
     except (TypeError, ValueError) as exc:
         return jsonify({"error": f"Invalid numeric input: {exc}"}), 400
 
-    return jsonify(predict_single(features))
+    result = predict_single(features)
+    result["assessment_id"] = db.log_assessment(features, result["risk_tier"], result["vulnerability_index"])
+    return jsonify(result)
 
 
 @app.route("/api/simulate", methods=["POST"])
 def simulate():
-    """
-    What-if adaptation simulator: compares baseline indicators against an
-    improved intervention scenario (higher green cover, resilience, early warning).
-    """
     if _classifier is None or _regressor is None:
         load_artifacts()
 
@@ -213,3 +213,30 @@ def batch_predict():
 
     results = [predict_single(parse_input(row.to_dict())) for _, row in df.head(200).iterrows()]
     return jsonify({"count": len(results), "results": results})
+
+
+@app.route("/api/assessments")
+def list_assessments():
+    return jsonify({"items": db.list_assessments()})
+
+
+@app.route("/api/assessments/<int:assessment_id>", methods=["DELETE"])
+def delete_assessment(assessment_id: int):
+    if not db.delete_assessment(assessment_id):
+        return jsonify({"error": "Assessment not found"}), 404
+    return "", 204
+
+
+@app.route("/api/export-csv")
+def export_csv():
+    rows = db.list_assessments(limit=200)
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["ID", "Timestamp (UTC)", "Region Type", "Risk Tier", "Vulnerability Index"])
+    for r in rows:
+        writer.writerow([r["id"], r["created_at"], r["region_type"], r["risk_tier"], r["vulnerability_index"]])
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=climate_assessments.csv"},
+    )
