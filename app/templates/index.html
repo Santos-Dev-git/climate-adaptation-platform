@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Climate Adaptation Decision Platform — UN SDG 13</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>Climate Adaptation Decision Platform</h1>
+      <p style="font-size:0.84rem;opacity:0.85;">ML-based climate vulnerability assessment &amp; adaptation planning</p>
+    </div>
+    <span class="badge">UN SDG 13 — Climate Action</span>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Regional Climate &amp; Resilience Indicators</h2>
+      <form id="predict-form">
+        <div class="grid-2">
+          <div class="field">
+            <label>Region Type</label>
+            <select name="region_type">
+              <option value="Coastal">Coastal</option>
+              <option value="Urban">Urban</option>
+              <option value="Arid">Arid</option>
+              <option value="Agricultural">Agricultural</option>
+              <option value="Mountain">Mountain</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Temp Anomaly (°C)</label>
+            <input type="number" step="0.1" name="avg_temp_anomaly_c" value="2.1" required />
+          </div>
+          <div class="field">
+            <label>Annual Rainfall (mm)</label>
+            <input type="number" step="10" name="annual_rainfall_mm" value="1450" required />
+          </div>
+          <div class="field">
+            <label>Extreme Heat Days / yr</label>
+            <input type="number" name="extreme_heat_days" value="58" required />
+          </div>
+          <div class="field">
+            <label>Flood Events (5 yr)</label>
+            <input type="number" name="flood_events_5yr" value="8" required />
+          </div>
+          <div class="field">
+            <label>Drought Index (0–1)</label>
+            <input type="number" step="0.05" min="0" max="1" name="drought_index" value="0.35" required />
+          </div>
+          <div class="field">
+            <label>Coastal Elevation (m)</label>
+            <input type="number" step="0.5" name="coastal_elevation_m" value="6.5" required />
+          </div>
+          <div class="field">
+            <label>Population Density (/km²)</label>
+            <input type="number" name="population_density" value="6200" required />
+          </div>
+          <div class="field">
+            <label>Green Cover (%)</label>
+            <input type="number" step="0.5" name="green_cover_pct" value="18" required />
+          </div>
+          <div class="field">
+            <label>Infrastructure Resilience (0–100)</label>
+            <input type="number" step="1" name="infrastructure_resilience" value="52" required />
+          </div>
+          <div class="field">
+            <label>Early Warning Coverage (%)</label>
+            <input type="number" step="1" name="early_warning_coverage_pct" value="60" required />
+          </div>
+        </div>
+        <button type="submit" class="btn">Run Climate Risk Prediction</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Prediction &amp; SDG 13 Action Plan</h2>
+      <div id="placeholder" style="color:#64748b;font-size:0.9rem;">
+        Adjust the regional indicators and click <strong>Run Climate Risk Prediction</strong> to generate a vulnerability score and UN SDG 13 adaptation strategy.
+      </div>
+      <div id="results" style="display:none;">
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="label">Predicted Risk Tier</div>
+            <div class="value" id="risk-tier">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Vulnerability Index</div>
+            <div class="value" id="vuln-index">—</div>
+          </div>
+        </div>
+        <h3 style="font-size:0.95rem;margin-bottom:0.65rem;">Recommended SDG 13 Interventions</h3>
+        <div id="rec-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('predict-form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      const res = await fetch('/api/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        alert(out.error || 'Prediction failed');
+        return;
+      }
+      document.getElementById('placeholder').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      document.getElementById('risk-tier').textContent = out.risk_tier;
+      document.getElementById('vuln-index').textContent = out.vulnerability_index + ' / 100';
+
+      const list = document.getElementById('rec-list');
+      list.innerHTML = out.sdg13_recommendations.map((r) => `
+        <div class="rec-item">
+          <div class="meta">${r.sdg_target} • Priority: ${r.priority}</div>
+          <h4>${r.title}</h4>
+          <p>${r.description}</p>
+        </div>
+      `).join('');
+    });
+  </script>
+</body>
+</html>

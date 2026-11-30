@@ -1,0 +1,79 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f1f5f9;
+  color: #0f172a;
+  line-height: 1.5;
+}
+.header {
+  background: #064e3b;
+  color: #ffffff;
+  padding: 1.25rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.header h1 { font-size: 1.35rem; }
+.badge {
+  background: #10b981;
+  color: #022c22;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+}
+.container {
+  max-width: 1180px;
+  margin: 1.75rem auto;
+  padding: 0 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1.5rem;
+}
+@media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1.4rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.card h2 { font-size: 1.08rem; margin-bottom: 1rem; color: #0f172a; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+.field label { display: block; font-size: 0.78rem; font-weight: 600; color: #475569; margin-bottom: 0.25rem; }
+.field input, .field select {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+.btn {
+  margin-top: 1.1rem;
+  width: 100%;
+  background: #059669;
+  color: #fff;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #047857; }
+.kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin-bottom: 1.1rem; }
+.kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem; }
+.kpi .label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600; }
+.kpi .value { font-size: 1.65rem; font-weight: 800; margin-top: 0.2rem; }
+.rec-item {
+  border-left: 4px solid #059669;
+  background: #f8fafc;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+.rec-item h4 { font-size: 0.92rem; color: #0f172a; }
+.rec-item .meta { font-size: 0.75rem; color: #047857; font-weight: 600; margin-bottom: 0.25rem; }
+.rec-item p { font-size: 0.84rem; color: #334155; }
