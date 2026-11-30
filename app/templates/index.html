@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Climate Adaptation Decision Platform — UN SDG 13</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <header class="header">
     <div>
       <h1>Climate Adaptation Decision Platform</h1>
-      <p style="font-size:0.84rem;opacity:0.85;">ML-based climate vulnerability assessment &amp; adaptation planning</p>
+      <p style="font-size:0.84rem;opacity:0.85;">ML-based climate vulnerability assessment, what-if simulator &amp; adaptation planning</p>
     </div>
     <span class="badge">UN SDG 13 — Climate Action</span>
   </header>
@@ -18,6 +19,14 @@
   <main class="container">
     <section class="card">
       <h2>Regional Climate &amp; Resilience Indicators</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1rem;">
+        {% for key, sc in presets.items() %}
+        <button type="button" class="preset-btn" onclick="applyPreset('{{ key }}')"
+          style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:0.35rem 0.65rem;border-radius:8px;font-size:0.76rem;font-weight:600;cursor:pointer;">
+          {{ sc.name }}
+        </button>
+        {% endfor %}
+      </div>
       <form id="predict-form">
         <div class="grid-2">
           <div class="field">
@@ -30,67 +39,36 @@
               <option value="Mountain">Mountain</option>
             </select>
           </div>
-          <div class="field">
-            <label>Temp Anomaly (°C)</label>
-            <input type="number" step="0.1" name="avg_temp_anomaly_c" value="2.1" required />
-          </div>
-          <div class="field">
-            <label>Annual Rainfall (mm)</label>
-            <input type="number" step="10" name="annual_rainfall_mm" value="1450" required />
-          </div>
-          <div class="field">
-            <label>Extreme Heat Days / yr</label>
-            <input type="number" name="extreme_heat_days" value="58" required />
-          </div>
-          <div class="field">
-            <label>Flood Events (5 yr)</label>
-            <input type="number" name="flood_events_5yr" value="8" required />
-          </div>
-          <div class="field">
-            <label>Drought Index (0–1)</label>
-            <input type="number" step="0.05" min="0" max="1" name="drought_index" value="0.35" required />
-          </div>
-          <div class="field">
-            <label>Coastal Elevation (m)</label>
-            <input type="number" step="0.5" name="coastal_elevation_m" value="6.5" required />
-          </div>
-          <div class="field">
-            <label>Population Density (/km²)</label>
-            <input type="number" name="population_density" value="6200" required />
-          </div>
-          <div class="field">
-            <label>Green Cover (%)</label>
-            <input type="number" step="0.5" name="green_cover_pct" value="18" required />
-          </div>
-          <div class="field">
-            <label>Infrastructure Resilience (0–100)</label>
-            <input type="number" step="1" name="infrastructure_resilience" value="52" required />
-          </div>
-          <div class="field">
-            <label>Early Warning Coverage (%)</label>
-            <input type="number" step="1" name="early_warning_coverage_pct" value="60" required />
-          </div>
+          <div class="field"><label>Temp Anomaly (°C)</label><input type="number" step="0.1" name="avg_temp_anomaly_c" value="2.1" required /></div>
+          <div class="field"><label>Annual Rainfall (mm)</label><input type="number" step="10" name="annual_rainfall_mm" value="1450" required /></div>
+          <div class="field"><label>Extreme Heat Days / yr</label><input type="number" name="extreme_heat_days" value="62" required /></div>
+          <div class="field"><label>Flood Events (5 yr)</label><input type="number" name="flood_events_5yr" value="9" required /></div>
+          <div class="field"><label>Drought Index (0–1)</label><input type="number" step="0.05" min="0" max="1" name="drought_index" value="0.35" required /></div>
+          <div class="field"><label>Coastal Elevation (m)</label><input type="number" step="0.5" name="coastal_elevation_m" value="5.5" required /></div>
+          <div class="field"><label>Population Density (/km²)</label><input type="number" name="population_density" value="7800" required /></div>
+          <div class="field"><label>Green Cover (%)</label><input type="number" step="0.5" name="green_cover_pct" value="16" required /></div>
+          <div class="field"><label>Infrastructure Resilience (0–100)</label><input type="number" step="1" name="infrastructure_resilience" value="50" required /></div>
+          <div class="field"><label>Early Warning Coverage (%)</label><input type="number" step="1" name="early_warning_coverage_pct" value="64" required /></div>
         </div>
-        <button type="submit" class="btn">Run Climate Risk Prediction</button>
+        <div style="display:flex;gap:0.65rem;">
+          <button type="submit" class="btn">Run Prediction</button>
+          <button type="button" id="sim-btn" class="btn" style="background:#0f766e;">Simulate SDG 13 Upgrades</button>
+        </div>
       </form>
     </section>
 
     <section class="card">
-      <h2>Prediction &amp; SDG 13 Action Plan</h2>
+      <h2>Prediction, Risk Probabilities &amp; SDG 13 Action Plan</h2>
       <div id="placeholder" style="color:#64748b;font-size:0.9rem;">
-        Adjust the regional indicators and click <strong>Run Climate Risk Prediction</strong> to generate a vulnerability score and UN SDG 13 adaptation strategy.
+        Choose a regional preset or enter climate indicators, then click <strong>Run Prediction</strong> or <strong>Simulate SDG 13 Upgrades</strong>.
       </div>
       <div id="results" style="display:none;">
         <div class="kpi-row">
-          <div class="kpi">
-            <div class="label">Predicted Risk Tier</div>
-            <div class="value" id="risk-tier">—</div>
-          </div>
-          <div class="kpi">
-            <div class="label">Vulnerability Index</div>
-            <div class="value" id="vuln-index">—</div>
-          </div>
+          <div class="kpi"><div class="label">Predicted Risk Tier</div><div class="value" id="risk-tier">—</div></div>
+          <div class="kpi"><div class="label">Vulnerability Index</div><div class="value" id="vuln-index">—</div></div>
         </div>
+        <div id="sim-banner" style="display:none;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:0.75rem 1rem;margin-bottom:1rem;font-size:0.84rem;color:#065f46;"></div>
+        <div style="margin-bottom:1.1rem;height:180px;"><canvas id="probChart"></canvas></div>
         <h3 style="font-size:0.95rem;margin-bottom:0.65rem;">Recommended SDG 13 Interventions</h3>
         <div id="rec-list"></div>
       </div>
@@ -98,33 +76,80 @@
   </main>
 
   <script>
+    const PRESETS = {{ presets | tojson }};
     const form = document.getElementById('predict-form');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(form).entries());
-      const res = await fetch('/api/predict', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+    let probChart = null;
+
+    function applyPreset(key) {
+      const sc = PRESETS[key];
+      if (!sc) return;
+      Object.entries(sc).forEach(([k, v]) => {
+        if (form.elements[k]) form.elements[k].value = v;
       });
-      const out = await res.json();
-      if (!res.ok) {
-        alert(out.error || 'Prediction failed');
-        return;
-      }
+    }
+
+    function renderResult(out, simText = '') {
       document.getElementById('placeholder').style.display = 'none';
       document.getElementById('results').style.display = 'block';
       document.getElementById('risk-tier').textContent = out.risk_tier;
       document.getElementById('vuln-index').textContent = out.vulnerability_index + ' / 100';
 
-      const list = document.getElementById('rec-list');
-      list.innerHTML = out.sdg13_recommendations.map((r) => `
+      const banner = document.getElementById('sim-banner');
+      if (simText) {
+        banner.style.display = 'block';
+        banner.innerHTML = simText;
+      } else {
+        banner.style.display = 'none';
+      }
+
+      const labels = Object.keys(out.probabilities);
+      const values = labels.map((l) => Math.round(out.probabilities[l] * 100));
+      if (probChart) probChart.destroy();
+      probChart = new Chart(document.getElementById('probChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: 'Tier Probability (%)', data: values, backgroundColor: ['#10b981', '#f59e0b', '#f97316', '#ef4444'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+
+      document.getElementById('rec-list').innerHTML = out.sdg13_recommendations.map((r) => `
         <div class="rec-item">
           <div class="meta">${r.sdg_target} • Priority: ${r.priority}</div>
           <h4>${r.title}</h4>
           <p>${r.description}</p>
         </div>
       `).join('');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      const res = await fetch('/api/predict', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      });
+      const out = await res.json();
+      if (res.ok) renderResult(out);
+    });
+
+    document.getElementById('sim-btn').addEventListener('click', async () => {
+      const baseline = Object.fromEntries(new FormData(form).entries());
+      const res = await fetch('/api/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          baseline,
+          interventions: { green_cover_delta: 15, resilience_delta: 20, early_warning_delta: 20 }
+        }),
+      });
+      const out = await res.json();
+      if (res.ok) {
+        renderResult(
+          out.simulated,
+          `<strong>What-If Impact:</strong> Adding +15% green cover, +20 resilience, and +20% early warning lowered vulnerability from <strong>${out.baseline.vulnerability_index}</strong> (${out.baseline.risk_tier}) to <strong>${out.simulated.vulnerability_index}</strong> (${out.simulated.risk_tier}) — a <strong>${out.vulnerability_reduction}-point</strong> reduction.`
+        );
+      }
     });
   </script>
 </body>

@@ -1,0 +1,57 @@
+{
+  "dataset_rows": 1200,
+  "train_rows": 960,
+  "test_rows": 240,
+  "classification": {
+    "model": "RandomForestClassifier",
+    "accuracy": 0.8,
+    "macro_f1": 0.4191
+  },
+  "regression": {
+    "model": "GradientBoostingRegressor",
+    "r2_score": 0.8725,
+    "mae": 3.2197
+  },
+  "top_features": [
+    {
+      "feature": "avg_temp_anomaly_c",
+      "importance": 0.2477
+    },
+    {
+      "feature": "drought_index",
+      "importance": 0.1762
+    },
+    {
+      "feature": "flood_events_5yr",
+      "importance": 0.1631
+    },
+    {
+      "feature": "extreme_heat_days",
+      "importance": 0.1292
+    },
+    {
+      "feature": "infrastructure_resilience",
+      "importance": 0.0993
+    },
+    {
+      "feature": "coastal_elevation_m",
+      "importance": 0.0853
+    },
+    {
+      "feature": "early_warning_coverage_pct",
+      "importance": 0.0345
+    },
+    {
+      "feature": "green_cover_pct",
+      "importance": 0.0321
+    },
+    {
+      "feature": "population_density",
+      "importance": 0.0276
+    },
+    {
+      "feature": "annual_rainfall_mm",
+      "importance": 0.0035
+    }
+  ]
+}

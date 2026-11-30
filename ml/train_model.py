@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import joblib
+import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestClassifier
@@ -38,6 +39,20 @@ def build_preprocessor() -> ColumnTransformer:
     )
 
 
+def extract_feature_importances(pipeline: Pipeline) -> list:
+    prep = pipeline.named_steps["prep"]
+    model = pipeline.named_steps["model"]
+    cat_names = list(prep.named_transformers_["cat"].get_feature_names_out(CATEGORICAL_COLS))
+    all_names = cat_names + NUMERIC_COLS
+    importances = model.feature_importances_
+    pairs = sorted(
+        [{"feature": name, "importance": round(float(val), 4)} for name, val in zip(all_names, importances)],
+        key=lambda x: x["importance"],
+        reverse=True,
+    )
+    return pairs[:10]
+
+
 def train_and_save() -> dict:
     if not DATA_PATH.exists():
         raise FileNotFoundError(f"Dataset not found at {DATA_PATH}. Run data/generate_dataset.py first.")
@@ -71,6 +86,8 @@ def train_and_save() -> dict:
 
     metrics = {
         "dataset_rows": int(len(df)),
+        "train_rows": int(len(X_train)),
+        "test_rows": int(len(X_test)),
         "classification": {
             "model": "RandomForestClassifier",
             "accuracy": round(float(accuracy_score(yc_test, yc_pred)), 4),
@@ -81,6 +98,7 @@ def train_and_save() -> dict:
             "r2_score": round(float(r2_score(yr_test, yr_pred)), 4),
             "mae": round(float(mean_absolute_error(yr_test, yr_pred)), 4),
         },
+        "top_features": extract_feature_importances(reg_pipeline),
     }
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
